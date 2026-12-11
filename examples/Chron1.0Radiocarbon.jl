@@ -38,27 +38,27 @@
     # Options include: intcal13, intcal20, shcal20, marine20
     calibration = intcal20
 
-    smpl.Params = fill(NaN, length(calibration.Age_Calendar), nsamples)
+    smpl.Params = fill(NaN, length(calibration.age_calendar), nsamples)
     for i = 1:nsamples
         # The likelihood that a measured 14C age could result from a sample of
         # a given calendar age is proportional to the intergral of the product
         # of the two respective distributions
-        likelihood = normproduct.(smpl.Age_14C[i], smpl.Age_14C_sigma[i], calibration.Age_14C, calibration.Age_sigma)
+        likelihood = normproduct.(smpl.Age_14C[i], smpl.Age_14C_sigma[i], calibration.age_14C, calibration.age_sigma)
         likelihood ./= sum(likelihood) * calibration.dt # Normalize
 
         # Estimate mean and standard deviation by drawing samples from distribution
-        samples = draw_from_distribution(likelihood, 10^6) .* maximum(calibration.Age_Calendar)
+        samples = draw_from_distribution(likelihood, 10^6) .* maximum(calibration.age_calendar)
         smpl.Age[i] = nanmean(samples)
         smpl.Age_sigma[i] = nanstd(samples)
         smpl.Age_025CI[i] = nanpctile(samples,2.5)
         smpl.Age_975CI[i] = nanpctile(samples,97.5)
 
         # Populate smpl.Params with log likelihood for each sample
-        smpl.Params[:,i] = normlogproduct.(smpl.Age_14C[i], smpl.Age_14C_sigma[i], calibration.Age_14C, calibration.Age_sigma)
+        smpl.Params[:,i] = normlogproduct.(smpl.Age_14C[i], smpl.Age_14C_sigma[i], calibration.age_14C, calibration.age_sigma)
 
         # Plot likelihood vector for each sample
-        t = (calibration.Age_Calendar .> smpl.Age[i] - 5*smpl.Age_sigma[i]) .& (calibration.Age_Calendar .< smpl.Age[i] + 5*smpl.Age_sigma[i])
-        plot(calibration.Age_Calendar[t], likelihood[t],
+        t = (calibration.age_calendar .> smpl.Age[i] - 5*smpl.Age_sigma[i]) .& (calibration.age_calendar .< smpl.Age[i] + 5*smpl.Age_sigma[i])
+        plot(calibration.age_calendar[t], likelihood[t],
             label=smpl.Name[i],
             xlabel="Calendar Age",
             ylabel="Likelihood",
@@ -124,7 +124,7 @@
 
     # Optional: interpolate full age distribution
     interpolated_distribution = Array{Float64}(undef,size(agedist,2))
-    for i=1:size(agedist,2)
+    for i in axes(agedist,2)
         interpolated_distribution[i] = linterp1s(mdl.Height,agedist[:,i],height)
     end
     hdl = histogram(interpolated_distribution, nbins=50, label="", framestyle=:box)
